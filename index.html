@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hostel Room Panel — Over-Engineered Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER: LIVE ROOM STATUS -->
+    <header class="status-header">
+      <div class="brand">
+        <span class="badge">BUG_04 • RAGEBAIT UI</span>
+        <h1>Smart Hostel Room Panel</h1>
+        <p class="subtitle">Controlling your room should take 2 clicks. We made it an experience.</p>
+      </div>
+
+      <div class="live-status-grid" id="roomPreviewCard">
+        <div class="status-pill">
+          <span class="label">Brightness</span>
+          <strong id="statusBrightness">0%</strong>
+        </div>
+        <div class="status-pill">
+          <span class="label">Volume</span>
+          <strong id="statusVolume">0%</strong>
+        </div>
+        <div class="status-pill">
+          <span class="label">Room Mode</span>
+          <strong id="statusMode">😴 Hibernate</strong>
+        </div>
+        <div class="status-pill">
+          <span class="label">Study Reminder</span>
+          <strong id="statusDate">Jan 01, 1900</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-WIDGET CONTROL DECK -->
+    <main class="control-deck">
+      <!-- WIDGET 1: REVERSED SLIPPING SLIDERS -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>1. Slippery Controls</h2>
+            <p class="hint">Left = UP. Right = DOWN. Let go unlocked and it slips to 0.</p>
+          </div>
+          <label class="lock-toggle" title="Lock sliders so they stop slipping">
+            <input type="checkbox" id="sliderLock" />
+            <span class="toggle-track"></span>
+            <span class="toggle-text" id="lockLabel">Unlocked</span>
+          </label>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-meta">
+            <span>💡 Mock Brightness</span>
+            <span class="mono" id="brightReadout">0%</span>
+          </div>
+          <!-- Internal value is 0..100, mapped inversely so dragging right lowers it -->
+          <input type="range" id="brightnessSlider" min="0" max="100" value="100" class="rage-slider" />
+          <div class="slider-scale">
+            <span>100% (Max)</span>
+            <span>0% (Dark)</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-meta">
+            <span>🔇 Mock Volume (Silent)</span>
+            <span class="mono" id="volumeReadout">0%</span>
+          </div>
+          <input type="range" id="volumeSlider" min="0" max="100" value="100" class="rage-slider" />
+          <div class="slider-scale">
+            <span>100% (Loud)</span>
+            <span>0% (Muted)</span>
+          </div>
+        </div>
+
+        <div class="preview-bar">
+          <span>Live Room Glow Preview:</span>
+          <div class="glow-strip" id="glowStrip"></div>
+        </div>
+      </section>
+
+      <!-- WIDGET 2: 9-BUTTON MYSTERY EMOJI REMOTE -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>2. Mystery Emoji Remote</h2>
+            <p class="hint">Tap any icon to switch room vibe. Labels unlock after 3 clicks.</p>
+          </div>
+          <button id="revealLabelsBtn" class="btn-secondary hidden">Reveal Labels</button>
+        </div>
+
+        <div class="emoji-grid" id="emojiGrid">
+          <button class="emoji-btn" data-mode="😴 Hibernate" data-theme="theme-dark">
+            <span class="emoji">😴</span>
+            <span class="emoji-label">Hibernate</span>
+          </button>
+          <button class="emoji-btn" data-mode="📚 Cram Mode" data-theme="theme-study">
+            <span class="emoji">📚</span>
+            <span class="emoji-label">Cram Mode</span>
+          </button>
+          <button class="emoji-btn" data-mode="☕ 3AM Chai" data-theme="theme-warm">
+            <span class="emoji">☕</span>
+            <span class="emoji-label">3AM Chai</span>
+          </button>
+          <button class="emoji-btn" data-mode="🎮 BGMI Squad" data-theme="theme-cyber">
+            <span class="emoji">🎮</span>
+            <span class="emoji-label">BGMI Squad</span>
+          </button>
+          <button class="emoji-btn" data-mode="🌧️ Monsoon" data-theme="theme-rain">
+            <span class="emoji">🌧️</span>
+            <span class="emoji-label">Monsoon</span>
+          </button>
+          <button class="emoji-btn" data-mode="🧹 Panic Clean" data-theme="theme-bright">
+            <span class="emoji">🧹</span>
+            <span class="emoji-label">Panic Clean</span>
+          </button>
+          <button class="emoji-btn" data-mode="🧘 Zen Focus" data-theme="theme-zen">
+            <span class="emoji">🧘</span>
+            <span class="emoji-label">Zen Focus</span>
+          </button>
+          <button class="emoji-btn" data-mode="🚀 Exam Launch" data-theme="theme-cyber">
+            <span class="emoji">🚀</span>
+            <span class="emoji-label">Exam Launch</span>
+          </button>
+          <button class="emoji-btn" data-mode="🍕 Hostel Party" data-theme="theme-warm">
+            <span class="emoji">🍕</span>
+            <span class="emoji-label">Hostel Party</span>
+          </button>
+        </div>
+
+        <p class="click-counter" id="clickCounter">Mystery clicks: 0 / 3</p>
+      </section>
+
+      <!-- WIDGET 3: AWKWARD REMINDER DATE PICKER -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>3. Awkward Date Picker</h2>
+            <p class="hint">Starts in 1900. Arrows are swapped: <strong>←</strong> goes forward, <strong>→</strong> goes back.</p>
+          </div>
+          <button id="jumpTodayBtn" class="btn-accent">Jump to Today</button>
+        </div>
+
+        <div class="date-controls">
+          <div class="date-field">
+            <span class="date-title">Day</span>
+            <div class="stepper">
+              <button class="step-btn" data-unit="day" data-dir="1" title="Forward (+1)">←</button>
+              <span class="date-val mono" id="dayVal">01</span>
+              <button class="step-btn" data-unit="day" data-dir="-1" title="Backward (-1)">→</button>
+            </div>
+          </div>
+
+          <div class="date-field">
+            <span class="date-title">Month</span>
+            <div class="stepper">
+              <button class="step-btn" data-unit="month" data-dir="1" title="Forward (+1)">←</button>
+              <span class="date-val mono" id="monthVal">Jan</span>
+              <button class="step-btn" data-unit="month" data-dir="-1" title="Backward (-1)">→</button>
+            </div>
+          </div>
+
+          <div class="date-field">
+            <span class="date-title">Year</span>
+            <div class="stepper">
+              <button class="step-btn" data-unit="year" data-dir="1" title="Forward (+1)">←</button>
+              <span class="date-val mono" id="yearVal">1900</span>
+              <button class="step-btn" data-unit="year" data-dir="-1" title="Backward (-1)">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="date-summary">
+          Selected Reminder: <strong id="fullDateReadout">January 01, 1900</strong>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER ACTIONS -->
+    <footer class="action-bar">
+      <div class="action-info" id="toastMsg">Ready to lock in your room settings.</div>
+      <div class="action-buttons">
+        <button id="resetBtn" class="btn-secondary">Reset Panel</button>
+        <button id="saveBtn" class="btn-primary">Save Settings</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SAVE CONFIRMATION MODAL -->
+  <div class="modal-backdrop hidden" id="saveModal">
+    <div class="modal-card">
+      <h3>✅ Settings Saved!</h3>
+      <p>Your over-engineered room configuration has been locked in:</p>
+      <ul class="saved-list" id="savedSummary"></ul>
+      <button id="closeModalBtn" class="btn-primary full-width">Awesome, Close</button>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let brightness = 0;
+    let volume = 0;
+    let isLocked = false;
+    let currentMode = "😴 Hibernate";
+    let mysteryClicks = 0;
+    let labelsRevealed = false;
+    let currentDate = new Date(1900, 0, 1);
+
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    // Elements
+    const statusBrightness = document.getElementById("statusBrightness");
+    const statusVolume = document.getElementById("statusVolume");
+    const statusMode = document.getElementById("statusMode");
+    const statusDate = document.getElementById("statusDate");
+
+    const brightnessSlider = document.getElementById("brightnessSlider");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const brightReadout = document.getElementById("brightReadout");
+    const volumeReadout = document.getElementById("volumeReadout");
+    const glowStrip = document.getElementById("glowStrip");
+
+    const sliderLock = document.getElementById("sliderLock");
+    const lockLabel = document.getElementById("lockLabel");
+
+    const emojiBtns = document.querySelectorAll(".emoji-btn");
+    const revealLabelsBtn = document.getElementById("revealLabelsBtn");
+    const clickCounter = document.getElementById("clickCounter");
+    const emojiGrid = document.getElementById("emojiGrid");
+
+    const dayVal = document.getElementById("dayVal");
+    const monthVal = document.getElementById("monthVal");
+    const yearVal = document.getElementById("yearVal");
+    const fullDateReadout = document.getElementById("fullDateReadout");
+    const jumpTodayBtn = document.getElementById("jumpTodayBtn");
+
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toastMsg = document.getElementById("toastMsg");
+    const saveModal = document.getElementById("saveModal");
+    const savedSummary = document.getElementById("savedSummary");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    // Helper: Update all UI readouts
+    function renderUI() {
+      // Sliders (reversed mapping)
+      brightnessSlider.value = 100 - brightness;
+      volumeSlider.value = 100 - volume;
+
+      brightReadout.textContent = `${brightness}%`;
+      volumeReadout.textContent = `${volume}%`;
+      statusBrightness.textContent = `${brightness}%`;
+      statusVolume.textContent = `${volume}%`;
+
+      // Gentle glow preview strip
+      glowStrip.style.opacity = Math.max(0.12, brightness / 100);
+      glowStrip.style.transform = `scaleX(${Math.max(0.05, brightness / 100)})`;
+
+      // Mode
+      statusMode.textContent = currentMode;
+
+      // Date
+      const d = String(currentDate.getDate()).padStart(2, "0");
+      const m = months[currentDate.getMonth()];
+      const y = currentDate.getFullYear();
+      dayVal.textContent = d;
+      monthVal.textContent = m;
+      yearVal.textContent = y;
+      statusDate.textContent = `${m} ${d}, ${y}`;
+      fullDateReadout.textContent = `${fullMonths[currentDate.getMonth()]} ${d}, ${y}`;
+    }
+
+    // Reversed slider events
+    brightnessSlider.addEventListener("input", (e) => {
+      brightness = 100 - Number(e.target.value);
+      renderUI();
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      volume = 100 - Number(e.target.value);
+      renderUI();
+    });
+
+    // Lock toggle
+    sliderLock.addEventListener("change", (e) => {
+      isLocked = e.target.checked;
+      lockLabel.textContent = isLocked ? "Locked" : "Unlocked";
+      toastMsg.textContent = isLocked
+        ? "🔒 Sliders locked! They won't slip back to 0."
+        : "🔓 Sliders unlocked — watch them slowly drift back to 0.";
+    });
+
+    // Gentle slipping interval (every 350ms)
+    setInterval(() => {
+      if (!isLocked) {
+        let changed = false;
+        if (brightness > 0) { brightness = Math.max(0, brightness - 2); changed = true; }
+        if (volume > 0) { volume = Math.max(0, volume - 2); changed = true; }
+        if (changed) renderUI();
+      }
+    }, 350);
+
+    // Mystery Emoji Remote
+    emojiBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        emojiBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+
+        document.body.className = btn.dataset.theme;
+        mysteryClicks++;
+
+        if (mysteryClicks >= 3 && !labelsRevealed) {
+          revealLabelsBtn.classList.remove("hidden");
+          clickCounter.textContent = "Hint unlocked! You can reveal labels now.";
+        } else if (!labelsRevealed) {
+          clickCounter.textContent = `Mystery clicks: ${mysteryClicks} / 3`;
+        }
+
+        toastMsg.textContent = `Room mode switched to ${currentMode}`;
+        renderUI();
+      });
+    });
+
+    revealLabelsBtn.addEventListener("click", () => {
+      labelsRevealed = !labelsRevealed;
+      emojiGrid.classList.toggle("show-labels", labelsRevealed);
+      revealLabelsBtn.textContent = labelsRevealed ? "Hide Labels" : "Reveal Labels";
+    });
+
+    // Awkward Date Picker (swapped arrows)
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const unit = btn.dataset.unit;
+        const dir = Number(btn.dataset.dir); // ← sends +1, → sends -1
+        if (unit === "day") currentDate.setDate(currentDate.getDate() + dir);
+        if (unit === "month") currentDate.setMonth(currentDate.getMonth() + dir);
+        if (unit === "year") currentDate.setFullYear(currentDate.getFullYear() + dir);
+        renderUI();
+      });
+    });
+
+    jumpTodayBtn.addEventListener("click", () => {
+      currentDate = new Date();
+      toastMsg.textContent = "⏱️ Time travel complete! Jumped to today.";
+      renderUI();
+    });
+
+    // Save Settings
+    saveBtn.addEventListener("click", () => {
+      savedSummary.innerHTML = `
+        <li><span>Brightness:</span> <strong>${brightness}% ${isLocked ? "(Locked)" : "(Unlocked — hurry!)"}</strong></li>
+        <li><span>Volume:</span> <strong>${volume}%</strong></li>
+        <li><span>Room Mode:</span> <strong>${currentMode}</strong></li>
+        <li><span>Study Reminder:</span> <strong>${statusDate.textContent}</strong></li>
+      `;
+      saveModal.classList.remove("hidden");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      saveModal.classList.add("hidden");
+      toastMsg.textContent = "✅ Settings saved successfully.";
+    });
+
+    // Reset
+    resetBtn.addEventListener("click", () => {
+      brightness = 0;
+      volume = 0;
+      isLocked = false;
+      sliderLock.checked = false;
+      lockLabel.textContent = "Unlocked";
+      currentMode = "😴 Hibernate";
+      mysteryClicks = 0;
+      labelsRevealed = false;
+      emojiGrid.classList.remove("show-labels");
+      revealLabelsBtn.classList.add("hidden");
+      revealLabelsBtn.textContent = "Reveal Labels";
+      clickCounter.textContent = "Mystery clicks: 0 / 3";
+      currentDate = new Date(1900, 0, 1);
+      document.body.className = "";
+      emojiBtns.forEach((b) => b.classList.remove("active"));
+      toastMsg.textContent = "Panel reset to 1900 defaults.";
+      renderUI();
+    });
+
+    // Initial render
+    renderUI();
+  </script>
+</body>
+</html>
